@@ -98,10 +98,34 @@ An optional `GITHUB_TOKEN` can be supplied to avoid anonymous GitHub API rate li
 A catalog plugin counts as installed wherever feedBack would load it from:
 
 - **Store-managed:** `<plugins folder>/<plugin id>`. Update, remove and roll back work as usual.
-- **Installed manually:** any other folder in the plugins folder whose `plugin.json` has the same `id`, for example a `git clone` named after its repository. It shows as *Installed manually*. The store never updates or removes it, and it won't install a second copy next to it.
+- **Installed manually:** a git clone, or any other folder in the plugins folder whose `plugin.json` has the same `id`. It shows as *Installed manually*. The catalog never updates or removes it; use **Settings → Plugins** instead (see below).
 - **Built into feedBack:** plugins bundled with the app, in the Host's own `plugins` package. They show as *Built into feedBack* and can't be removed here. If the catalog has a newer version, **Update** installs it into the user plugins folder, which the Host loads first. The exception is a bundled copy that the Host always keeps (`"bundled": true` in a folder named after the id); the store offers no update for those.
 
 The bundled folder is found through the running Host. Set `FEEDBACK_BUILTIN_PLUGINS_DIR` to override it.
+
+## Managing every installed plugin
+
+**Settings → Plugins** lists everything feedBack loads: store installs, git
+clones, folders copied in by hand, and built-in plugins. It takes the place of
+the Host's own "Plugin updates" box on that tab.
+
+- **Check for updates** looks at every plugin. Nothing goes online for git
+  clones until it is pressed.
+- **Update** fast-forwards a git clone in place, or installs the new ZIP for a
+  store install. **Undo update** goes back.
+- **Your own changes are never updated over.** A clone with commits its remote
+  does not have, or with edited files, is labelled *Yours, don't update*, and the
+  backend refuses to update it. (The Host's box stashes such edits on a successful
+  update and does not put them back.)
+- **Skip updates** leaves a plugin out of *Update all*.
+- The switch turns a plugin on or off after a restart.
+- **Uninstall** moves the folder to the Recycle Bin on Windows, and otherwise to
+  `CONFIG_DIR/plugin_store/removed`. Nothing is deleted.
+- On feedBack Desktop, a switch lets other devices on your network connect.
+
+ZIP installs have no history to compare with, so edits inside them cannot be
+detected. They are still backed up before each update. Updating clones needs
+`git` on the machine running feedBack.
 
 ## Direct GitHub installs
 
@@ -300,6 +324,14 @@ Catalog and lifecycle:
 - `POST /api/plugins/plugin_store/update/{store_id}/{plugin_id}`
 - `DELETE /api/plugins/plugin_store/remove/{store_id}/{plugin_id}`
 
+Every installed plugin:
+
+- `GET /api/plugins/plugin_store/installed` (`?check=true` goes online)
+- `POST /api/plugins/plugin_store/installed/update-all`
+- `POST /api/plugins/plugin_store/installed/{plugin_id}/update`
+- `POST /api/plugins/plugin_store/installed/{plugin_id}/undo`
+- `DELETE /api/plugins/plugin_store/installed/{plugin_id}`
+
 Third-party stores:
 
 - `POST /api/plugins/plugin_store/stores`
@@ -319,7 +351,7 @@ Mutation endpoints require `X-FeedBack-Plugin-Store: 1`.
 ```bash
 pytest -q
 node --check screen.js
-python -m py_compile routes.py storelib.py
+python -m py_compile routes.py storelib.py installed.py
 ```
 
 ## License

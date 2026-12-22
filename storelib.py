@@ -1905,14 +1905,14 @@ class PluginStore:
 
         Returns (folder, source) where source is:
         - "store": ``plugin_root/<id>``, the folder this store manages;
-        - "manual": another folder in plugin_root whose manifest has this id
-          (for example a git clone named after its repository);
+        - "manual": a git clone, or another folder in plugin_root whose
+          manifest has this id;
         - "builtin": the copy bundled with feedBack;
         - None: not installed (folder is where an install would go).
         """
         target = safe_target(self.plugin_root, plugin_id)
         if target.exists() or target.is_symlink():
-            return target, "store"
+            return target, "manual" if (target / ".git").exists() else "store"
         manual = self._folder_index(self.plugin_root).get(plugin_id)
         if manual is not None:
             return manual, "manual"
@@ -2353,6 +2353,8 @@ class PluginStore:
             raise StoreError("Plugin is not installed.", 404)
         if target.is_symlink():
             raise StoreError("Refusing to replace a symlinked plugin directory.", 409)
+        if (target / ".git").exists():
+            raise StoreError("This plugin is a git clone. Manage it under Settings, Plugins, so your own changes are kept.", 409)
 
         managed = self._managed()
         if third_party and replace:
@@ -2876,6 +2878,8 @@ class PluginStore:
             raise StoreError("Plugin is not installed.", 404)
         if target.is_symlink():
             raise StoreError("Refusing to remove a symlinked plugin directory.", 409)
+        if (target / ".git").exists():
+            raise StoreError("This plugin is a git clone. Manage it under Settings, Plugins, so your own changes are kept.", 409)
 
         managed = self._managed()
         if third_party:

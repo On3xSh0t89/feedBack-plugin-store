@@ -565,3 +565,80 @@
     align-self: flex-start;
   }
 }
+
+/* Settings, Plugins: every installed plugin */
+.plugin-store-installed [hidden] { display: none; }
+.plugin-store-installed .plugin-store__banner { top: 80px; margin: 0; background: #1e293b; color: #f8fafc; }
+.plugin-store-installed__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.plugin-store-installed__tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.plugin-store-installed__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+.plugin-store-installed__info { flex: 1 1 260px; min-width: 0; }
+.plugin-store-installed__name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 0.9rem; }
+.plugin-store-installed__version { font-size: 0.78rem; opacity: 0.7; }
+.plugin-store-installed__status { margin-top: 2px; font-size: 0.78rem; opacity: 0.75; overflow-wrap: anywhere; }
+.plugin-store-installed__status--update,
+.plugin-store-installed__status--error,
+.plugin-store-installed__status--blocked { color: #fcd34d; opacity: 1; }
+.plugin-store-installed__actions { display: flex; align-items: center; gap: 10px; }
+.plugin-store-installed__more { border-top: 1px solid rgba(148, 163, 184, 0.16); padding-top: 10px; }
+.plugin-store-installed__more > summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+.plugin-store-installed__github { display: flex; gap: 8px; margin-top: 10px; }
+.plugin-store-installed__github input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.6);
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+}
+.plugin-store-installed__network {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  padding-top: 12px;
+}
+.plugin-store-installed__menu { position: relative; }
+.plugin-store-installed__menu > summary {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.plugin-store-installed__menu > summary::-webkit-details-marker { display: none; }
+.plugin-store-installed__menu > summary:hover,
+.plugin-store-installed__menu[open] > summary { background: rgba(148, 163, 184, 0.18); }
+.plugin-store-installed__menu > div {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  right: 0;
+  display: grid;
+  gap: 4px;
+  min-width: 180px;
+  margin-top: 4px;
+  padding: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 10px;
+  background: #0f172a;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.plugin-store-installed__menu .plugin-store__button { width: 100%; text-align: left; }

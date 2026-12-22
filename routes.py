@@ -134,6 +134,7 @@ def setup(app: FastAPI, context: dict) -> None:
     except storelib.StoreError as exc:
         log.error("plugin_store_setup_failed", extra={"error": exc.message})
         raise RuntimeError(exc.message) from exc
+    installed = load_sibling("installed").InstalledPlugins(store, storelib)
 
     def fail(exc):
         raise HTTPException(status_code=exc.status_code, detail=exc.message)
@@ -227,7 +228,12 @@ def setup(app: FastAPI, context: dict) -> None:
     ):
         require_mutation_header(x_feedback_plugin_store)
         try:
-            result = store.install_self_update()
+            # A git clone is fast-forwarded, which keeps it a clone and refuses
+            # to touch the user's own changes.
+            if installed.is_clone(PLUGIN_ID):
+                result = installed.update(PLUGIN_ID, acknowledge_third_party=True)
+            else:
+                result = store.install_self_update()
         except storelib.StoreError as exc:
             fail(exc)
         restart = schedule_restart()
@@ -241,6 +247,64 @@ def setup(app: FastAPI, context: dict) -> None:
     def get_catalog(refresh: bool = Query(default=False)):
         try:
             return store.catalog(force_refresh=refresh)
+        except storelib.StoreError as exc:
+            fail(exc)
+
+    # Every installed plugin, not only the ones this store put there.
+    @app.get(f"{API_PREFIX}/installed")
+    def list_installed(check: bool = Query(default=False)):
+        try:
+            return installed.list(check=check)
+        except storelib.StoreError as exc:
+            fail(exc)
+
+    @app.post(f"{API_PREFIX}/installed/update-all")
+    def update_all_installed(
+        payload: dict = Body(default={}),
+        x_feedback_plugin_store: str | None = Header(default=None),
+    ):
+        require_mutation_header(x_feedback_plugin_store)
+        try:
+            return installed.update_all(
+                acknowledge_third_party=payload.get("acknowledge_third_party") is True,
+            )
+        except storelib.StoreError as exc:
+            fail(exc)
+
+    @app.post(f"{API_PREFIX}/installed/{{plugin_id}}/update")
+    def update_installed(
+        plugin_id: str,
+        payload: dict = Body(default={}),
+        x_feedback_plugin_store: str | None = Header(default=None),
+    ):
+        require_mutation_header(x_feedback_plugin_store)
+        try:
+            return installed.update(
+                plugin_id,
+                acknowledge_third_party=payload.get("acknowledge_third_party") is True,
+            )
+        except storelib.StoreError as exc:
+            fail(exc)
+
+    @app.post(f"{API_PREFIX}/installed/{{plugin_id}}/undo")
+    def undo_installed_update(
+        plugin_id: str,
+        x_feedback_plugin_store: str | None = Header(default=None),
+    ):
+        require_mutation_header(x_feedback_plugin_store)
+        try:
+            return installed.undo(plugin_id)
+        except storelib.StoreError as exc:
+            fail(exc)
+
+    @app.delete(f"{API_PREFIX}/installed/{{plugin_id}}")
+    def remove_installed(
+        plugin_id: str,
+        x_feedback_plugin_store: str | None = Header(default=None),
+    ):
+        require_mutation_header(x_feedback_plugin_store)
+        try:
+            return installed.remove(plugin_id)
         except storelib.StoreError as exc:
             fail(exc)
 

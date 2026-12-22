@@ -1639,8 +1639,6 @@
       updateAll: document.getElementById("plugin-store-installed-update-all"),
       restart: document.getElementById("plugin-store-installed-restart"),
       list: document.getElementById("plugin-store-installed-list"),
-      builtin: document.getElementById("plugin-store-installed-builtin"),
-      builtinCount: document.getElementById("plugin-store-installed-builtin-count"),
       github: document.getElementById("plugin-store-installed-github"),
       githubUrl: document.getElementById("plugin-store-installed-github-url"),
       network: document.getElementById("plugin-store-installed-network"),
@@ -1673,10 +1671,6 @@
       </div>
       <div id="plugin-store-installed-message" class="plugin-store__banner" role="status" hidden></div>
       <div id="plugin-store-installed-list"><div class="plugin-store__loading">Loading plugins…</div></div>
-      <details class="plugin-store-installed__more">
-        <summary>Built into feedBack (<span id="plugin-store-installed-builtin-count">0</span>)</summary>
-        <div id="plugin-store-installed-builtin"></div>
-      </details>
       <details class="plugin-store-installed__more">
         <summary>Install from GitHub</summary>
         <form id="plugin-store-installed-github" class="plugin-store-installed__github">
@@ -1744,7 +1738,6 @@
           ? `Update available: ${row.version || "?"} → ${row.new_version}`
           : `Update available: ${plural(row.commits_behind || 1, "new commit")}`;
       case "current":
-        if (row.origin === "builtin") return "Updated with feedBack";
         return state.installed.checked ? "Up to date" : "Not checked yet";
       default:
         return row.reason || "";
@@ -1839,25 +1832,21 @@
   }
 
   function renderInstalled() {
-    const { list, builtin, builtinCount, check, updateAll } = settingsElements();
+    const { list, check, updateAll } = settingsElements();
     if (!list || !state.installed) return;
     const rows = state.installed.plugins;
-    const own = rows.filter((row) => row.origin !== "builtin");
-    // Built-in plugins are out of the way unless one of them has an update.
-    const core = rows.filter((row) => row.origin === "builtin" && !row.can_update);
     const first = (row) => (row.can_update ? 0 : 1);
     const shown = rows
-      .filter((row) => !core.includes(row))
+      // Built-in plugins update with feedBack, so list one only if it has an update.
+      .filter((row) => row.origin !== "builtin" || row.can_update)
       .sort((a, b) => first(a) - first(b));
     list.replaceChildren(...shown.map(installedRow));
-    if (!own.length && !shown.length) {
+    if (!shown.length) {
       const empty = document.createElement("div");
       empty.className = "plugin-store__loading";
       empty.textContent = "No plugins added yet. Browse the store to find some.";
       list.append(empty);
     }
-    builtin.replaceChildren(...core.map(installedRow));
-    builtinCount.textContent = String(core.length);
 
     const updates = installedUpdates();
     const busy = state.busy.has("installed");

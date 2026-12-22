@@ -105,9 +105,10 @@ The bundled folder is found through the running Host. Set `FEEDBACK_BUILTIN_PLUG
 
 ## Managing every installed plugin
 
-**Settings → Plugins** lists everything feedBack loads: store installs, git
-clones, folders copied in by hand, and built-in plugins. It takes the place of
-the Host's own "Plugin updates" box on that tab.
+**Settings → Plugins** lists every plugin you added: store installs, git clones
+and folders copied in by hand. Built-in plugins only appear there when the
+catalog has a newer version. It takes the place of the Host's own "Plugin
+updates" box on that tab.
 
 - **Check for updates** looks at every plugin. Nothing goes online for git
   clones until it is pressed.

@@ -15,7 +15,9 @@ def test_catalog_exposes_installed_plugin_navigation_metadata():
 def test_frontend_uses_native_feedback_navigation():
     src = (ROOT / "screen.js").read_text(encoding="utf-8")
     assert 'window.showScreen("settings")' in src
-    assert '"#plugin-settings details[data-plugin-id]"' in src
+    assert '[id^="plugin-settings"] details[data-plugin-id]' in src
+    # The panel may be on a settings tab that isn't showing.
+    assert 'target.closest(".fb-tabpanel")' in src
     assert 'window.showScreen(screenId)' in src
     assert '"Settings"' in src
     assert '"Open Plugin"' in src

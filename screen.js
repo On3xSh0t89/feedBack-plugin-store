@@ -449,7 +449,8 @@
 
   function openSettingsPanel(pluginId, tries = 16) {
     let target = null;
-    const all = document.querySelectorAll("#plugin-settings details[data-plugin-id]");
+    // A plugin's settings.category can put its panel on another settings tab.
+    const all = document.querySelectorAll('[id^="plugin-settings"] details[data-plugin-id]');
     for (const details of all) {
       if (details.getAttribute("data-plugin-id") === pluginId) {
         target = details;
@@ -457,9 +458,13 @@
       }
     }
     if (target) {
+      const panel = target.closest(".fb-tabpanel");
+      const tab = panel && document.querySelector(`#settings-tabbar .fb-tab[data-tab="${panel.dataset.tab}"]`);
+      if (tab) tab.click();
       target.open = true;
       try {
-        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.style.scrollMarginTop = "90px"; // clear of the top bar
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (_) {
         target.scrollIntoView();
       }
